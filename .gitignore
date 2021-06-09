@@ -1,5 +1,10 @@
+.idea
 *.log
 .DS_Store
 node_modules
 .cache
 dist
+storybook-static
+.parcel-cache
+.vscode
+.eslintcache

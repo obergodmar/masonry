@@ -1,0 +1,37 @@
+image: node:12.22.1
+
+cache:
+  paths:
+    - node_modules/
+
+stages:
+  - build
+  - deploy
+
+install:
+  stage: .pre
+  script: yarn
+
+build:
+  stage: build
+  when: manual
+  script:
+    - yarn
+    - CI=false yarn build
+    - yarn publish
+    - echo "-- build completed successfully"
+  only:
+    - release_branch
+
+pages:
+  stage: deploy
+  script:
+    - yarn
+    - yarn build-storybook
+    - cp -R ./storybook-static ./public
+  artifacts:
+    paths:
+      - public
+  only:
+    - release_branch
+

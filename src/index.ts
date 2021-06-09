@@ -1,6 +1,5 @@
-export {
-  Grid as MasonryGrid,
-  IGridProps as IMasonryGridProps,
-} from './components/Grid';
+export { Grid as MasonryGrid } from './components/Grid';
 
-export { useMasonry } from './useMasonry';
+export * from './types';
+
+export { PopOutContext } from './utils';

@@ -1,34 +1,31 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
-import { removeProperty } from './utils';
-import { ISizes, IPositions, Dimensions, ISize } from './types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { Dimensions, IPositions, ISize, ISizes } from '../types';
+import { removeProperty } from '../utils';
 
 interface IUseMasonryArgs {
   baseWidth: number;
-  initialSizes: ISizes | {};
-  initialPositions: IPositions | {};
+  gap: number;
 }
 
-export function useMasonry({
-  baseWidth,
-  initialSizes,
-  initialPositions,
-}: IUseMasonryArgs) {
+export function useMasonry({ baseWidth, gap }: IUseMasonryArgs) {
   const masonryRef = useRef<HTMLDivElement>(null);
-  const [sizes, setSizes] = useState<ISizes>(initialSizes);
-  const [positions, setPositions] = useState<IPositions>(initialPositions);
+  const [sizes, setSizes] = useState<ISizes>({});
+  const [positions, setPositions] = useState<IPositions>({});
 
   const [dimensions, setDimensions] = useState<Dimensions>([[]]);
 
-  const updateSizes = useCallback(
-    (itemId: string) => (sizes: ISize) => {
+  const updateItemSizes = useCallback(
+    (itemId: string) => (sizes: ISize | undefined) => {
       if (!sizes) {
         setSizes(removeProperty(itemId));
+
         setPositions(removeProperty(itemId));
 
         return;
       }
 
-      setSizes(values => ({
+      setSizes((values) => ({
         ...values,
         [itemId]: { ...sizes },
       }));
@@ -37,6 +34,10 @@ export function useMasonry({
   );
 
   useEffect(() => {
+    if (!masonryRef.current) {
+      return undefined;
+    }
+
     const updateDimensions = () => {
       if (!masonryRef.current) {
         return;
@@ -45,22 +46,27 @@ export function useMasonry({
       const items = Object.keys(sizes);
       const itemsCount = items.length;
 
+      const itemWidth = baseWidth + gap * 1.5;
+
       const { width } = masonryRef.current.getBoundingClientRect();
-      const columnsCount = Math.max(Math.floor(width / baseWidth), 1);
+      const columnsCount = Math.max(Math.floor(width / itemWidth), 1);
       const rowsCount = Math.ceil(itemsCount / columnsCount);
 
       let itemsPerRow = itemsCount;
       let count = 0;
       setDimensions(
-        [...Array(rowsCount).keys()].map(() => {
+        [...Array.from(Array(rowsCount).keys())].map(() => {
           const columns =
             itemsPerRow - columnsCount > 0 ? columnsCount : itemsPerRow;
-          const newRow = [...Array(columns).keys()].map(() => {
+
+          const newRow = [...Array.from(Array(columns).keys())].map(() => {
             const id = items[count];
+
             count += 1;
 
             return id;
           });
+
           itemsPerRow -= columnsCount;
 
           return newRow;
@@ -70,10 +76,15 @@ export function useMasonry({
 
     updateDimensions();
 
-    window.addEventListener('resize', updateDimensions);
+    // @ts-ignore
+    const resizeObserver = new ResizeObserver(updateDimensions);
 
-    return () => window.removeEventListener('resize', updateDimensions);
-  }, [baseWidth, sizes]);
+    resizeObserver.observe(masonryRef.current, { box: 'border-box' });
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [baseWidth, sizes, gap]);
 
   useEffect(() => {
     dimensions.forEach((row, rowIdx, rowsArray) => {
@@ -87,22 +98,23 @@ export function useMasonry({
         const previousRowItem = previousRow ? previousRow[columnIdx] : '';
 
         const calculatedPositions = {
-          top: isFirstRow ? 0 : sizes[previousRowItem]?.height,
-          left: isFirstItem ? 0 : sizes[previousItem]?.width,
+          left: isFirstItem ? gap : sizes[previousItem]?.width + gap,
+          top: isFirstRow ? gap : sizes[previousRowItem]?.height + gap,
         };
 
-        setPositions(values => {
+        setPositions((values) => {
           const previousLeftPosition = values[previousItem]?.left;
           const previousTopPosition = values[previousRowItem]?.top;
 
           const updatedPositions = {
-            top: previousTopPosition
-              ? previousTopPosition + calculatedPositions.top
-              : calculatedPositions.top,
             left: previousLeftPosition
               ? previousLeftPosition + calculatedPositions.left
               : calculatedPositions.left,
+            top: previousTopPosition
+              ? previousTopPosition + calculatedPositions.top
+              : calculatedPositions.top,
           };
+
           return {
             ...values,
             [itemId]: updatedPositions,
@@ -110,12 +122,13 @@ export function useMasonry({
         });
       });
     });
-  }, [dimensions, sizes]);
+  }, [dimensions, sizes, gap]);
 
   return {
     masonryRef,
-    sizes,
-    updateSizes,
     positions,
+    sizes,
+    updateItemSizes,
+    updateSizes: setSizes,
   };
 }

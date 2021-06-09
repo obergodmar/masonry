@@ -1,6 +1,8 @@
+import { MutableRefObject } from 'react';
+
 export interface ISize {
-  width: number;
   height: number;
+  width: number;
 }
 
 export interface ISizes {
@@ -8,8 +10,8 @@ export interface ISizes {
 }
 
 export interface IPosition {
-  top: number;
   left: number;
+  top: number;
 }
 
 export interface IPositions {
@@ -17,14 +19,21 @@ export interface IPositions {
 }
 
 export type DimensionType = string[];
+
 export type Dimensions = DimensionType[];
 
 export interface IItem {
-  id: string;
   [key: string]: any;
+  id: string;
 }
 
 export interface IPopOutedItem extends IItem {
-  size: ISize;
   position: IPosition;
+  size: ISize;
+  windowRef: MutableRefObject<Window | null>;
+}
+
+export interface IPopOutContext {
+  isPopOut: boolean;
+  onPopOut: (id: string) => () => void;
 }

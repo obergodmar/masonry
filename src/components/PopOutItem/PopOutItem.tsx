@@ -1,68 +1,114 @@
-import { memo, PropsWithChildren, useEffect, useState } from 'react';
+import {
+  forwardRef,
+  MutableRefObject,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import ReactDOM from 'react-dom';
+
 import { IPosition, ISize } from '../../types';
 
 interface IPopOutProps {
-  title: string;
+  children: ReactNode;
   onClose: () => void;
-  size: ISize;
   position: IPosition;
+  size: ISize;
+  title: string;
 }
 
-export const PopOutItem = memo(
-  ({
-    children,
-    title,
-    onClose,
-    size,
-    position,
-  }: PropsWithChildren<IPopOutProps>) => {
+const copyStyles = (sourceDoc: Document, targetDoc: Document) => {
+  let inlineStyles = '';
+
+  [...sourceDoc.styleSheets].forEach((styleSheet) => {
+    try {
+      [...styleSheet.cssRules].forEach(({ cssText }) => {
+        inlineStyles += ` ${cssText}`;
+      });
+    } catch (e) {
+      if (styleSheet.href) {
+        const newLinkEl = sourceDoc.createElement('link');
+
+        newLinkEl.crossOrigin = 'anonymous';
+
+        newLinkEl.rel = 'stylesheet';
+
+        newLinkEl.href = styleSheet.href;
+
+        targetDoc.head.appendChild(newLinkEl);
+      }
+    }
+  });
+
+  const newStyleEl = sourceDoc.createElement('style');
+
+  newStyleEl.appendChild(sourceDoc.createTextNode(inlineStyles));
+
+  targetDoc.head.appendChild(newStyleEl);
+};
+
+export const PopOutItem = forwardRef(
+  ({ children, onClose, position, size, title }: IPopOutProps, ref) => {
     const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    const externalWindowRef = useRef<Window | null>(null);
 
     useEffect(() => {
       const features = `width=${size.width}, height=${size.height}, left=${position}, top=${position}`;
-      const externalWindow = window.open('', '', features);
+
+      externalWindowRef.current = window.open('', title, features);
+
+      const externalWindow = externalWindowRef.current;
 
       let containerElement = null;
+      let stylesTimeout: number;
       if (externalWindow) {
         containerElement = externalWindow.document.createElement('div');
+
         externalWindow.document.body.appendChild(containerElement);
 
-        // Copy the app's styles into the new window
-        const stylesheets = Array.from(document.styleSheets);
-        stylesheets.forEach(stylesheet => {
-          const css = stylesheet;
-
-          if (stylesheet.href) {
-            const newStyleElement = document.createElement('link');
-            newStyleElement.rel = 'stylesheet';
-            newStyleElement.href = stylesheet.href;
-            externalWindow.document.head.appendChild(newStyleElement);
-          } else if (css && css.cssRules && css.cssRules.length > 0) {
-            const newStyleElement = document.createElement('style');
-            Array.from(css.cssRules).forEach(rule => {
-              newStyleElement.appendChild(
-                document.createTextNode(rule.cssText)
-              );
-            });
-            externalWindow.document.head.appendChild(newStyleElement);
-          }
-        });
+        stylesTimeout = window.setTimeout(() => {
+          copyStyles(document, externalWindow.document);
+        }, 50);
 
         externalWindow.document.title = title;
 
         // Make sure the window closes when the component unloads
         externalWindow.addEventListener('beforeunload', onClose);
 
+        (ref as MutableRefObject<Window | null>).current = externalWindow;
+
         setContainer(containerElement);
       }
 
       return () => {
+        if (stylesTimeout) {
+          clearTimeout(stylesTimeout);
+        }
+
         if (externalWindow) {
           externalWindow.close();
         }
       };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const closeWindow = useCallback(() => {
+      if (!externalWindowRef.current || externalWindowRef.current.closed) {
+        return;
+      }
+
+      externalWindowRef.current.close();
+    }, []);
+
+    useEffect(() => {
+      window.addEventListener('unload', closeWindow);
+
+      return () => {
+        window.removeEventListener('unload', closeWindow);
+      };
+    }, [closeWindow]);
 
     if (!container) {
       return null;
