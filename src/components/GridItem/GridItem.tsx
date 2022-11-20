@@ -4,20 +4,23 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-} from 'react';
+} from 'react'
 
-import { ISize } from '../../types';
-import { applyDragEvents } from '../../utils';
-import { ItemInner, ItemOuter } from './GridItem.styled';
+import './GridItem.css'
+import { equals, omit } from 'ramda'
 
-interface IGridItemProps {
-  baseWidth: number;
-  dataIndex: number;
-  left: number;
-  top: number;
-  updatePosition: (newPosition: number) => void;
-  updateSizes: (size?: ISize) => void;
-}
+import { MasonryLib } from '../../types'
+import { applyDragEvents, removeDragEvents } from '../../utils'
+
+type Props = PropsWithChildren<{
+  baseWidth: number
+  dataIndex: number
+  left: number
+  top: number
+  updatePosition: (newPosition: number) => void
+  updateSizes: (size?: MasonryLib.Size) => void
+  draggable: boolean
+}>
 
 export const GridItem = memo(
   ({
@@ -26,84 +29,114 @@ export const GridItem = memo(
     dataIndex,
     left,
     top,
-    updatePosition,
-    updateSizes,
-  }: PropsWithChildren<IGridItemProps>) => {
-    const ref = useRef<HTMLDivElement>(null);
-    const drag = useRef<HTMLDivElement>(null);
+    updatePosition: updatePositionUnoptimized,
+    updateSizes: updateSizesUnoptimized,
+    draggable,
+  }: Props) => {
+    const ref = useRef<HTMLDivElement>(null)
+    const drag = useRef<HTMLDivElement>(null)
+
+    // Shouldn't update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const updateSizes = useMemo(() => updateSizesUnoptimized, [])
+    // Shouldn't update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const updatePosition = useMemo(() => updatePositionUnoptimized, [])
 
     useEffect(() => {
       if (!ref.current) {
-        return undefined;
+        return undefined
       }
 
-      // @ts-ignore
       const resizeObserver = new ResizeObserver(() => {
         if (!ref.current) {
-          return;
+          return
         }
 
-        const { height: newHeight } = ref.current.getBoundingClientRect();
+        const { height: newHeight } = ref.current.getBoundingClientRect()
 
-        updateSizes({ height: newHeight, width: baseWidth });
-      });
+        updateSizes({ height: newHeight, width: baseWidth })
+      })
 
-      resizeObserver.observe(ref.current, { box: 'border-box' });
+      resizeObserver.observe(ref.current, { box: 'border-box' })
 
       if (!drag.current) {
-        return undefined;
+        return undefined
       }
 
       return () => {
-        updateSizes();
+        updateSizes()
 
-        resizeObserver.disconnect();
-      };
-    }, [baseWidth]);
+        resizeObserver.disconnect()
+      }
+    }, [baseWidth, updateSizes])
 
     useEffect(() => {
       const interval = setInterval(() => {
         if (!drag.current || !ref.current) {
-          return;
+          return
         }
 
-        applyDragEvents({
-          draggableElement: drag.current,
-          sourceElement: ref.current,
-          updatePosition,
-        });
+        if (!draggable) {
+          removeDragEvents({ draggableElement: drag.current })
+        } else {
+          applyDragEvents({
+            draggableElement: drag.current,
+            sourceElement: ref.current,
+            updatePosition,
+            dataIndex,
+          })
+        }
 
-        clearInterval(interval);
-      });
+        clearInterval(interval)
+      })
 
       return () => {
-        clearInterval(interval);
-      };
-    }, []);
+        clearInterval(interval)
+      }
+    }, [draggable, updatePosition, dataIndex])
 
     const childrenWithRef = useMemo(
       () =>
         React.Children.map(children, (child) => {
           if (React.isValidElement(child)) {
-            return React.cloneElement(child, { ref: drag });
+            // @ts-expect-error
+            return React.cloneElement(child, { ref: drag })
           }
-          return child;
+          return child
         }),
-      [children]
-    );
+      [children],
+    )
 
     return (
-      <ItemOuter
+      <div
+        className="ItemOuter droppable"
         ref={ref}
-        left={left}
-        top={top}
-        width={baseWidth}
-        dataIndex={dataIndex}
-        className="droppable">
-        <ItemInner>{childrenWithRef}</ItemInner>
-      </ItemOuter>
-    );
-  }
-);
+        style={{
+          width: baseWidth,
+          maxWidth: baseWidth,
+          minWidth: baseWidth,
+          transform: `translate(${left}px, ${top}px`,
+        }}
+        data-index={dataIndex}
+      >
+        <div className="ItemInner">{childrenWithRef}</div>
+      </div>
+    )
+  },
+  (prevProps, nextProps) => {
+    const prevPropsWithoutCallback = omit(
+      ['updatePosition', 'updateSizes'],
+      prevProps,
+    )
 
-GridItem.displayName = 'GridItem';
+    const nextPropsWithoutCallback = omit(
+      ['updatePosition', 'updateSizes'],
+      nextProps,
+    )
+
+    return equals(prevPropsWithoutCallback, nextPropsWithoutCallback)
+  },
+)
+
+GridItem.displayName = 'GridItem'

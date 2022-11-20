@@ -1,62 +1,77 @@
-import React, { memo } from 'react';
+import React, { createContext, memo, useContext, useMemo } from 'react'
 
-import { useMasonry, usePopOut } from '../../hooks';
-import { IItem } from '../../types';
-import { PopOutContext } from '../../utils';
-import { GridItem } from '../GridItem';
-import { PopOutItem } from '../PopOutItem';
-import { GlobalStyle, GridWrapper } from './Grid.styled';
+import './GridWrapper.css'
 
-interface IGridProps {
-  baseWidth: number;
-  changeItemPosition: (id: string) => (newPosition: number | undefined) => void;
-  gap?: number;
-  items: IItem[];
-  preservePositions?: boolean;
+import { useCreateMasonry } from '../../hooks/useCreateMasonry'
+import { useCreatePopOut } from '../../hooks/useCreatePopOut'
+import { MasonryLib } from '../../types'
+import { GridItem } from '../GridItem/GridItem'
+import { PopOutItem } from '../PopOutItem/PopOutItem'
+
+const PopOutContext = createContext<MasonryLib.PopOutContext | undefined>(
+  undefined,
+)
+
+type Props = {
+  baseWidth: number
+  changeItemPosition: (id: string) => (newPosition: number | undefined) => void
+  gap?: number
+  items: MasonryLib.MasonryItem[]
+  preservePositions?: boolean
+  draggable?: boolean
 }
 
 export const Grid = memo(
   ({
     baseWidth,
-    changeItemPosition,
+    changeItemPosition: changeItemPositionUnoptimized,
     gap = 5,
     items,
     preservePositions = false,
-  }: IGridProps) => {
+    draggable = true,
+  }: Props) => {
+    // Shouldn't update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const changeItemPosition = useMemo(() => changeItemPositionUnoptimized, [])
+
     const {
       masonryRef,
       positions,
       sizes,
       updateItemSizes,
-      updateSizes,
-    } = useMasonry({
-      baseWidth,
-      gap,
-    });
+      updateSizes: updateSizesUnoptimized,
+    } = useCreateMasonry(baseWidth, gap)
 
-    const { displayedItems, onClosePopOut, onPopOut, popOutItems } = usePopOut({
-      changeItemPosition,
-      items,
-      positions,
-      preservePositions,
-      sizes,
-      updateSizes,
-    });
+    // Shouldn't update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const updateSizes = useMemo(() => updateSizesUnoptimized, [])
+
+    const { displayedItems, onClosePopOut, onPopOut, popOutItems } =
+      useCreatePopOut(
+        items,
+        changeItemPosition,
+        positions,
+        preservePositions,
+        sizes,
+        updateSizes,
+      )
 
     return (
-      <GridWrapper ref={masonryRef}>
-        <GlobalStyle />
+      <div className="GridWrapper" ref={masonryRef}>
         {displayedItems.map(({ element, id }) => (
           <PopOutContext.Provider
             key={id}
-            value={{ isPopOut: false, onPopOut }}>
+            value={{ isPopOut: false, onPopOut }}
+          >
             <GridItem
+              draggable={draggable}
               dataIndex={items.findIndex(({ id: itemId }) => itemId === id)}
               updateSizes={updateItemSizes(id)}
               updatePosition={changeItemPosition(id)}
               left={positions[id]?.left}
               top={positions[id]?.top}
-              baseWidth={baseWidth}>
+              baseWidth={baseWidth}
+            >
               {element}
             </GridItem>
           </PopOutContext.Provider>
@@ -69,14 +84,25 @@ export const Grid = memo(
               title={id}
               size={size}
               position={position}
-              onClose={onClosePopOut(id)}>
+              onClose={onClosePopOut(id)}
+            >
               {element}
             </PopOutItem>
           </PopOutContext.Provider>
         ))}
-      </GridWrapper>
-    );
-  }
-);
+      </div>
+    )
+  },
+)
 
-Grid.displayName = 'MasonryGrid';
+Grid.displayName = 'MasonryGrid'
+
+export function usePopOut() {
+  const context = useContext(PopOutContext)
+
+  if (!context) {
+    throw new Error('PopOutContext is undefined!')
+  }
+
+  return context
+}

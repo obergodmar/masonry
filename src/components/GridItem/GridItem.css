@@ -1,0 +1,28 @@
+.ItemInner {
+  box-sizing: border-box;
+}
+
+.ItemOuter {
+  box-sizing: border-box;
+  position: absolute;
+  transition: transform 0.2s;
+}
+
+.ItemOuter::after {
+  z-index: -1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  content: '';
+
+  transition: opacity 0.2s ease-out;
+}
+
+.ItemOuter.droppableCurrent::after {
+  z-index: 1;
+  opacity: 1;
+}

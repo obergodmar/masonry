@@ -1,5 +1,3 @@
-export { Grid as MasonryGrid } from './components/Grid';
+export { Grid as MasonryGrid, usePopOut } from './components/Grid/Grid'
 
-export * from './types';
-
-export { PopOutContext } from './utils';
+export * from './types'

@@ -1,0 +1,5 @@
+.GridWrapper {
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}

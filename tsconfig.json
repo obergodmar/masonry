@@ -7,10 +7,10 @@
     "node_modules"
   ],
   "compilerOptions": {
+    "target": "es5",
     "module": "esnext",
     "lib": [
       "dom",
-      "dom.iterable",
       "esnext"
     ],
     "importHelpers": false,
@@ -32,6 +32,10 @@
     "strictNullChecks": true,
     "allowSyntheticDefaultImports": true,
     "emitDeclarationOnly": true,
-    "downlevelIteration": true
+  },
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS"
+    }
   }
 }

@@ -1,4 +1,4 @@
-image: node:12.22.1
+image: node:14.17.6
 
 cache:
   paths:
@@ -6,32 +6,16 @@ cache:
 
 stages:
   - build
-  - deploy
-
-install:
-  stage: .pre
-  script: yarn
 
 build:
+  variables:
+    CI_JOB_TOKEN: $CI_JOB_TOKEN
   stage: build
-  when: manual
   script:
     - yarn
-    - CI=false yarn build
+    - yarn build
+    - npm config set registry https://registry.develop-obergodmar.ru/
+    - npm config set -- '//registry.develop-obergodmar.ru/:_authToken' "$CI_JOB_TOKEN"
     - yarn publish
-    - echo "-- build completed successfully"
   only:
-    - release_branch
-
-pages:
-  stage: deploy
-  script:
-    - yarn
-    - yarn build-storybook
-    - cp -R ./storybook-static ./public
-  artifacts:
-    paths:
-      - public
-  only:
-    - release_branch
-
+    - master

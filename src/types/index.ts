@@ -1,39 +1,41 @@
-import { MutableRefObject } from 'react';
+import { MutableRefObject } from 'react'
 
-export interface ISize {
-  height: number;
-  width: number;
-}
+export namespace MasonryLib {
+  export type Size = {
+    height: number
+    width: number
+  }
 
-export interface ISizes {
-  [key: string]: ISize;
-}
+  export type Sizes = {
+    [key: string]: Size
+  }
 
-export interface IPosition {
-  left: number;
-  top: number;
-}
+  export type Position = {
+    left: number
+    top: number
+  }
 
-export interface IPositions {
-  [key: string]: IPosition;
-}
+  export type Positions = {
+    [key: string]: Position
+  }
 
-export type DimensionType = string[];
+  export type Dimension = string[]
 
-export type Dimensions = DimensionType[];
+  export type Dimensions = Dimension[]
 
-export interface IItem {
-  [key: string]: any;
-  id: string;
-}
+  export type MasonryItem = {
+    [key: string]: any
+    id: string
+  }
 
-export interface IPopOutedItem extends IItem {
-  position: IPosition;
-  size: ISize;
-  windowRef: MutableRefObject<Window | null>;
-}
+  export type PopOutedItem = MasonryItem & {
+    position: Position
+    size: Size
+    windowRef: MutableRefObject<Window | null>
+  }
 
-export interface IPopOutContext {
-  isPopOut: boolean;
-  onPopOut: (id: string) => () => void;
+  export type PopOutContext = {
+    isPopOut: boolean
+    onPopOut: (id: string) => () => void
+  }
 }

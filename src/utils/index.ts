@@ -1,134 +1,143 @@
-import { createContext } from 'react';
-
-import { IPopOutContext } from '../types';
-
 export function removeProperty<T>(propName: keyof T) {
   return (value: T) => {
-    const valueCopy = { ...value };
+    const valueCopy = { ...value }
 
-    delete valueCopy[propName];
+    delete valueCopy[propName]
 
-    return valueCopy;
-  };
+    return valueCopy
+  }
 }
 
-const initialValue: IPopOutContext = {
-  isPopOut: false,
-  onPopOut: () => () => undefined,
-};
-
-export const PopOutContext = createContext<IPopOutContext>(initialValue);
-
-interface IApplyDragEventsArgs {
-  draggableElement: HTMLElement;
-  sourceElement: HTMLElement;
-  updatePosition: (newPosition: number) => void;
+type Args = {
+  draggableElement: HTMLElement
+  sourceElement: HTMLElement
+  updatePosition: (newPosition: number) => void
+  dataIndex: number
 }
 
 export function applyDragEvents({
   draggableElement,
   sourceElement,
   updatePosition,
-}: IApplyDragEventsArgs) {
-  draggableElement.onmousedown = dragMouseDown;
-  const originalZIndex = sourceElement.style.zIndex;
+  dataIndex,
+}: Args) {
+  draggableElement.onmousedown = dragMouseDown
+  let newPosition = -1
 
-  let pos1 = 0;
-  let pos2 = 0;
-  let pos3 = 0;
-  let pos4 = 0;
-  let newPosition = -1;
+  let currentX = 0
+  let currentY = 0
 
-  let currentDroppable: null | HTMLElement = null;
+  let startX = 0
+  let startY = 0
+
+  let currentDroppable: null | HTMLElement = null
+
+  let sourceTransform = ''
 
   function dragMouseDown(e: MouseEvent) {
-    e = e || window.event;
+    e.preventDefault()
 
-    e.preventDefault();
+    sourceTransform = sourceElement.style.transform
 
-    pos3 = e.clientX;
+    if (!sourceTransform) {
+      return
+    }
 
-    pos4 = e.clientY;
+    startX = e.clientX
 
-    document.onmouseup = closeDragElement;
+    startY = e.clientY
 
-    document.onmousemove = elementDrag;
+    document.onmouseup = closeDragElement
+
+    document.onmousemove = elementDrag
   }
 
   function elementDrag(e: MouseEvent) {
-    e = e || window.event;
+    e.preventDefault()
 
-    e.preventDefault();
+    const [x, y] = getTranslate(sourceElement)
 
-    pos1 = pos3 - e.clientX;
+    currentX = startX - e.clientX
 
-    pos2 = pos4 - e.clientY;
+    currentY = startY - e.clientY
 
-    pos3 = e.clientX;
+    startX = e.clientX
 
-    pos4 = e.clientY;
+    startY = e.clientY
 
-    sourceElement.style.top = `${sourceElement.offsetTop - pos2}px`;
+    sourceElement.style.transform = `translate(${x - currentX}px, ${
+      y - currentY
+    }px)`
 
-    sourceElement.style.left = `${sourceElement.offsetLeft - pos1}px`;
+    sourceElement.style.zIndex = '9999'
 
-    sourceElement.style.zIndex = '9999';
+    draggableElement.style.cursor = 'grab'
 
-    draggableElement.style.cursor = 'grab';
+    sourceElement.hidden = true
+    const elemBelow = document.elementFromPoint(e.clientX, e.clientY)
 
-    sourceElement.hidden = true;
-    const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
-
-    sourceElement.hidden = false;
+    sourceElement.hidden = false
 
     if (!elemBelow) {
-      return;
+      return
     }
 
-    const droppableBelow = elemBelow.closest('.droppable') as HTMLElement;
+    const droppableBelow = elemBelow.closest('.droppable') as HTMLElement
 
     if (!droppableBelow) {
-      newPosition = +(sourceElement?.dataset?.index || -1);
+      newPosition = +(sourceElement?.dataset?.index || -1)
     }
 
     if (currentDroppable !== droppableBelow) {
       if (currentDroppable) {
-        currentDroppable.classList.remove('droppable_current');
+        currentDroppable.classList.remove('droppableCurrent')
       }
 
-      currentDroppable = droppableBelow;
+      currentDroppable = droppableBelow
 
       if (currentDroppable) {
-        newPosition = +(currentDroppable?.dataset?.index || -1);
+        newPosition = +(currentDroppable?.dataset?.index || -1)
 
-        currentDroppable.classList.add('droppable_current');
+        currentDroppable.classList.add('droppableCurrent')
       }
     }
   }
 
   function closeDragElement() {
-    document.onmouseup = null;
+    document.onmouseup = null
 
-    document.onmousemove = null;
+    document.onmousemove = null
+
+    draggableElement.style.removeProperty('cursor')
+
+    currentDroppable?.classList?.remove('droppableCurrent')
+
+    if (newPosition !== -1 && newPosition !== dataIndex) {
+      updatePosition(newPosition)
+
+      newPosition = -1
+    } else {
+      sourceElement.style.transform = sourceTransform
+    }
+
+    currentDroppable = null
 
     setTimeout(() => {
-      sourceElement.style.zIndex = originalZIndex;
-    }, 500);
-
-    sourceElement.style.top = '0';
-
-    sourceElement.style.left = '0';
-
-    draggableElement.style.removeProperty('cursor');
-
-    currentDroppable?.classList?.remove('droppable_current');
-
-    currentDroppable = null;
-
-    if (newPosition !== -1) {
-      updatePosition(newPosition);
-
-      newPosition = -1;
-    }
+      sourceElement.style.removeProperty('z-index')
+    }, 200)
   }
+}
+
+export function removeDragEvents({
+  draggableElement,
+}: Pick<Args, 'draggableElement'>) {
+  draggableElement.onmousedown = null
+}
+
+function getTranslate(element: HTMLElement) {
+  return element.style.transform
+    .replace(/translate\((-?\d+)px,\s?(-?\d+)px\)/, '$1, $2')
+    .replace(/translate\((-?\d+.\d+)px,\s?(-?\d+\d+)px\)/, '$1, $2')
+    .split(',')
+    .map((i) => parseFloat(i))
 }
