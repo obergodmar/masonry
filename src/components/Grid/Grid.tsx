@@ -14,12 +14,21 @@ const PopOutContext = createContext<MasonryLib.PopOutContext | undefined>(
 
 type Props = {
   baseWidth: number
-  changeItemPosition: (id: string) => (newPosition: number | undefined) => void
   gap?: number
   items: MasonryLib.MasonryItem[]
   preservePositions?: boolean
-  draggable?: boolean
-}
+} & (
+  | {
+      draggable: true
+      changeItemPosition: (
+        id: string,
+      ) => (newPosition: number | undefined) => void
+    }
+  | {
+      draggable: false | undefined
+      changeItemPosition: undefined
+    }
+)
 
 export const Grid = memo(
   ({
@@ -67,7 +76,7 @@ export const Grid = memo(
               draggable={draggable}
               dataIndex={items.findIndex(({ id: itemId }) => itemId === id)}
               updateSizes={updateItemSizes(id)}
-              updatePosition={changeItemPosition(id)}
+              updatePosition={changeItemPosition?.(id)}
               left={positions[id]?.left}
               top={positions[id]?.top}
               baseWidth={baseWidth}

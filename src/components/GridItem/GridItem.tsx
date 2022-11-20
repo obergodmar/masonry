@@ -17,7 +17,7 @@ type Props = PropsWithChildren<{
   dataIndex: number
   left: number
   top: number
-  updatePosition: (newPosition: number) => void
+  updatePosition?: (newPosition: number) => void
   updateSizes: (size?: MasonryLib.Size) => void
   draggable: boolean
 }>
@@ -79,7 +79,7 @@ export const GridItem = memo(
 
         if (!draggable) {
           removeDragEvents({ draggableElement: drag.current })
-        } else {
+        } else if (updatePosition) {
           applyDragEvents({
             draggableElement: drag.current,
             sourceElement: ref.current,

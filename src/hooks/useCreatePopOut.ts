@@ -13,7 +13,9 @@ import { MasonryLib } from '../types'
 
 export function useCreatePopOut(
   items: MasonryLib.MasonryItem[],
-  changeItemPosition: (id: string) => (newPosition: number | undefined) => void,
+  changeItemPosition:
+    | ((id: string) => (newPosition: number | undefined) => void)
+    | undefined,
   positions: MasonryLib.Positions,
   preservePositions: boolean,
   sizes: MasonryLib.Sizes,
@@ -72,7 +74,9 @@ export function useCreatePopOut(
 
       setPopOutedItems((values) => values.filter((item) => item.id !== id))
 
-      changeItemPosition(id)(preservePositions ? undefined : items.length - 1)
+      if (changeItemPosition) {
+        changeItemPosition(id)(preservePositions ? undefined : items.length - 1)
+      }
     },
     [changeItemPosition, items.length, popOutItems, preservePositions],
   )

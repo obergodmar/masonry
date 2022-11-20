@@ -1,4 +1,4 @@
-import React, { Meta, Story } from '@storybook/react'
+import { Meta, Story } from '@storybook/react'
 
 import {
   createContext,
@@ -12,7 +12,7 @@ import {
 import './styles.css'
 import { nanoid } from 'nanoid'
 
-import { MasonryGrid, usePopOut } from '../src'
+import { Grid, usePopOut } from '../src'
 
 const meta: Meta = {
   argTypes: {
@@ -62,7 +62,7 @@ const meta: Meta = {
       type: { name: 'boolean', required: false },
     },
   },
-  component: MasonryGrid,
+  component: Grid,
   parameters: {
     controls: { expanded: true },
   },
@@ -231,7 +231,7 @@ export const Default: Story = ({
         Add item
       </button>
       <ItemsContext.Provider value={{ addItem, deleteItem, items }}>
-        <MasonryGrid
+        <Grid
           draggable={draggable}
           items={items}
           changeItemPosition={changeItemPosition}

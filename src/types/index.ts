@@ -1,4 +1,4 @@
-import { MutableRefObject } from 'react'
+import React, { MutableRefObject } from 'react'
 
 export namespace MasonryLib {
   export type Size = {
@@ -39,3 +39,34 @@ export namespace MasonryLib {
     onPopOut: (id: string) => () => void
   }
 }
+
+type Props = {
+  baseWidth: number
+  gap?: number
+  items: MasonryLib.MasonryItem[]
+  preservePositions?: boolean
+} & (
+  | {
+      draggable: true
+      changeItemPosition: (
+        id: string,
+      ) => (newPosition: number | undefined) => void
+    }
+  | {
+      draggable: false | undefined
+      changeItemPosition: undefined
+    }
+)
+
+export declare const Grid: React.MemoExoticComponent<
+  ({
+    baseWidth,
+    changeItemPosition,
+    gap,
+    items,
+    preservePositions,
+    draggable,
+  }: Props) => JSX.Element
+>
+
+export declare function usePopOut(): MasonryLib.PopOutContext
