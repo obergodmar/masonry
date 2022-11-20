@@ -121,18 +121,32 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
   }, [dimensions, sizes, gap])
 
   useEffect(() => {
-    const columnMaxHeight = dimensions.reduce((height, row) => {
-      const tallest = row.reduce(
-        (acc, itemId) => Math.max(sizes[itemId].height, acc),
-        0,
-      )
+    const columns = dimensions.reduce((cols: number[], row) => {
+      row.forEach((rowItem, idx) => {
+        const height = sizes[rowItem]?.height
 
-      return height + tallest
-    }, 0)
+        if (!height) {
+          return
+        }
+
+        if (cols[idx]) {
+          cols[idx] += height
+        } else {
+          cols[idx] = height
+        }
+      })
+
+      return cols
+    }, [])
+
+    const maxHeight = columns.reduce(
+      (maxHeight, col) => Math.max(maxHeight, col),
+      0,
+    )
 
     const gapHeight = dimensions.length * gap
 
-    setContainerHeight(columnMaxHeight + gapHeight)
+    setContainerHeight(maxHeight + gapHeight)
   }, [dimensions, sizes, gap])
 
   return {

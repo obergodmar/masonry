@@ -1,6 +1,6 @@
 {
   "name": "masonry-lib",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "obergodmar",
   "license": "UNLICENCED",
   "main": "dist/index.js",
