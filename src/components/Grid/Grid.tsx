@@ -16,17 +16,18 @@ type Props = {
   baseWidth: number
   gap?: number
   items: MasonryLib.MasonryItem[]
-  preservePositions?: boolean
 } & (
   | {
       draggable: true
-      changeItemPosition: (
+      changeItemPosition?: (
         id: string,
       ) => (newPosition: number | undefined) => void
+      preservePositions?: boolean
     }
   | {
       draggable: false | undefined
-      changeItemPosition: undefined
+      changeItemPosition?: undefined
+      preservePositions?: undefined
     }
 )
 
@@ -47,6 +48,7 @@ export const Grid = memo(
       masonryRef,
       positions,
       sizes,
+      containerHeight,
       updateItemSizes,
       updateSizes: updateSizesUnoptimized,
     } = useCreateMasonry(baseWidth, gap)
@@ -66,7 +68,11 @@ export const Grid = memo(
       )
 
     return (
-      <div className="GridWrapper" ref={masonryRef}>
+      <div
+        className="GridWrapper"
+        ref={masonryRef}
+        style={{ height: `${containerHeight}px` }}
+      >
         {displayedItems.map(({ element, id }) => (
           <PopOutContext.Provider
             key={id}

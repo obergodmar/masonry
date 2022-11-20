@@ -10,6 +10,8 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
 
   const [dimensions, setDimensions] = useState<MasonryLib.Dimensions>([[]])
 
+  const [containerHeight, setContainerHeight] = useState(0)
+
   const updateItemSizes = useCallback(
     (itemId: string) => (sizes: MasonryLib.Size | undefined) => {
       if (!sizes) {
@@ -118,11 +120,27 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
     })
   }, [dimensions, sizes, gap])
 
+  useEffect(() => {
+    const columnMaxHeight = dimensions.reduce((height, row) => {
+      const tallest = row.reduce(
+        (acc, itemId) => Math.max(sizes[itemId].height, acc),
+        0,
+      )
+
+      return height + tallest
+    }, 0)
+
+    const gapHeight = (dimensions.length - 1) * gap
+
+    setContainerHeight(columnMaxHeight + gapHeight)
+  }, [dimensions, sizes, gap])
+
   return {
     masonryRef,
     positions,
     sizes,
     updateItemSizes,
     updateSizes: setSizes,
+    containerHeight,
   }
 }
