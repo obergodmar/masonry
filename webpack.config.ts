@@ -21,13 +21,13 @@ export default function configs(): webpack.Configuration[] {
         rules: [
           {
             exclude: /node_modules/,
-            test: /\.([jt]s[x]?)$/,
+            test: /\.([jt]sx?)$/,
             use: ['babel-loader'],
           },
           {
             exclude: /node_modules/,
             test: /\.css$/,
-            use: ['css-loader', 'style-loader'],
+            use: ['style-loader', 'css-loader'],
           },
         ],
       },
@@ -40,7 +40,7 @@ export default function configs(): webpack.Configuration[] {
       },
       plugins,
       resolve: {
-        extensions: ['.js', '.ts'],
+        extensions: ['.js', '.jsx', '.ts', '.tsx'],
       },
     },
   ]

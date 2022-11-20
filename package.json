@@ -4,7 +4,7 @@
   "author": "obergodmar",
   "license": "UNLICENCED",
   "main": "dist/index.js",
-  "typings": "dist/index.d.ts",
+  "typings": "dist/types/index.d.ts",
   "module": "dist/index.js",
   "files": [
     "dist"
@@ -15,9 +15,9 @@
   "scripts": {
     "build": "yarn build:source && yarn build:types",
     "build:source": "cross-env TS_NODE_PROJECT=\"tsconfig.json\" webpack --node-env production --progress --config ./webpack.config.ts",
-    "build:types": "tsc --emitDeclarationOnly --outDir dist",
+    "build:types": "tsc --p tsconfig.build.json --outDir dist",
     "build:source:watch": "webpack --mode production --progress --node-env development --config ./webpack.config.ts --watch",
-    "build:types:watch": "tsc -w --emitDeclarationOnly --outDir dist",
+    "build:types:watch": "tsc -w --p tsconfig.build.json --outDir dist",
     "lint": "yarn prettier --list-different src && yarn eslint --ext .ts src",
     "size": "size-limit",
     "analyze": "size-limit --why",
