@@ -130,7 +130,7 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
       return height + tallest
     }, 0)
 
-    const gapHeight = (dimensions.length - 1) * gap
+    const gapHeight = dimensions.length * gap
 
     setContainerHeight(columnMaxHeight + gapHeight)
   }, [dimensions, sizes, gap])
