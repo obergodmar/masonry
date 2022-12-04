@@ -4,6 +4,8 @@ import path from 'path'
 import * as webpack from 'webpack'
 import NodeExternals from 'webpack-node-externals'
 
+import { name as library } from './package.json'
+
 export default function configs(): webpack.Configuration[] {
   const isProd = process.env.NODE_ENV === 'production'
 
@@ -33,7 +35,7 @@ export default function configs(): webpack.Configuration[] {
       },
       output: {
         filename: 'index.js',
-        library: 'files-utils',
+        library,
         libraryTarget: 'umd',
         path: path.resolve(__dirname, 'dist'),
         globalObject: 'this',
