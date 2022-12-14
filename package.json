@@ -1,6 +1,6 @@
 {
   "name": "masonry-lib",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "author": "obergodmar",
   "license": "UNLICENCED",
   "typings": "dist/types/index.d.ts",
@@ -27,7 +27,6 @@
     "size": "size-limit",
     "analyze": "size-limit --why",
     "storybook": "start-storybook -p 6006",
-    "build-storybook": "build-storybook",
     "build-storybook": "build-storybook",
     "prepare": "husky install"
   },
