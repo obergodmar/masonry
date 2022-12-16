@@ -35,43 +35,18 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
       return undefined
     }
 
+    let raf: number | null = null
+
     const updateDimensions = () => {
-      if (!masonryRef.current) {
-        return
-      }
+      raf = window.requestAnimationFrame(() => {
+        if (!masonryRef.current) {
+          return
+        }
 
-      const items = Object.keys(sizes)
-      const itemsCount = items.length
-
-      const itemWidth = baseWidth + gap * 1.5
-
-      const { width } = masonryRef.current.getBoundingClientRect()
-      const columnsCount = Math.max(Math.floor(width / itemWidth), 1)
-      const rowsCount = Math.ceil(itemsCount / columnsCount)
-
-      let itemsPerRow = itemsCount
-      let count = 0
-      setDimensions(
-        [...Array.from(Array(rowsCount).keys())].map(() => {
-          const columns =
-            itemsPerRow - columnsCount > 0 ? columnsCount : itemsPerRow
-
-          const newRow = [...Array.from(Array(columns).keys())].map(() => {
-            const id = items[count]
-
-            count += 1
-
-            return id
-          })
-
-          itemsPerRow -= columnsCount
-
-          return newRow
-        }),
-      )
+        const { width } = masonryRef.current.getBoundingClientRect()
+        setDimensions(createDimensions(sizes, width, baseWidth, gap))
+      })
     }
-
-    updateDimensions()
 
     const resizeObserver = new ResizeObserver(updateDimensions)
 
@@ -79,11 +54,88 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
 
     return () => {
       resizeObserver.disconnect()
+
+      if (raf) {
+        window.cancelAnimationFrame(raf)
+      }
     }
   }, [baseWidth, sizes, gap])
 
   useEffect(() => {
-    dimensions.forEach((row, rowIdx, rowsArray) => {
+    let raf = window.requestAnimationFrame(() => {
+      setPositions(calculatePositions(dimensions, sizes, gap))
+    })
+
+    return () => {
+      if (raf) {
+        window.cancelAnimationFrame(raf)
+      }
+    }
+  }, [dimensions, sizes, gap])
+
+  useEffect(() => {
+    let raf = window.requestAnimationFrame(() => {
+      setContainerHeight(getContainerHeight(dimensions, sizes, gap))
+    })
+
+    return () => {
+      if (raf) {
+        window.cancelAnimationFrame(raf)
+      }
+    }
+  }, [dimensions, sizes, gap])
+
+  return {
+    masonryRef,
+    positions,
+    sizes,
+    updateItemSizes,
+    updateSizes: setSizes,
+    containerHeight,
+  }
+}
+
+function createDimensions(
+  sizes: MasonryLib.Sizes,
+  width: number,
+  baseWidth: number,
+  gap: number,
+) {
+  const items = Object.keys(sizes)
+  const itemsCount = items.length
+
+  const itemWidth = baseWidth + gap * 1.5
+
+  const columnsCount = Math.max(Math.floor(width / itemWidth), 1)
+  const rowsCount = Math.ceil(itemsCount / columnsCount)
+
+  let itemsPerRow = itemsCount
+  let count = 0
+
+  return [...Array.from(Array(rowsCount).keys())].map(() => {
+    const columns = itemsPerRow - columnsCount > 0 ? columnsCount : itemsPerRow
+
+    const newRow = [...Array.from(Array(columns).keys())].map(() => {
+      const id = items[count]
+
+      count += 1
+
+      return id
+    })
+
+    itemsPerRow -= columnsCount
+
+    return newRow
+  })
+}
+
+function calculatePositions(
+  dimensions: MasonryLib.Dimensions,
+  sizes: MasonryLib.Sizes,
+  gap: number,
+) {
+  return (positions: MasonryLib.Positions) => {
+    return dimensions.reduce((acc, row, rowIdx, rowsArray) => {
       const isFirstRow = rowIdx === 0
 
       row.forEach((itemId, columnIdx) => {
@@ -98,63 +150,58 @@ export function useCreateMasonry(baseWidth: number, gap: number) {
           top: isFirstRow ? gap : sizes[previousRowItem]?.height + gap,
         }
 
-        setPositions((values) => {
-          const previousLeftPosition = values[previousItem]?.left
-          const previousTopPosition = values[previousRowItem]?.top
+        const previousLeftPosition = acc[previousItem]?.left
+        const previousTopPosition = acc[previousRowItem]?.top
 
-          const updatedPositions = {
-            left: previousLeftPosition
-              ? previousLeftPosition + calculatedPositions.left
-              : calculatedPositions.left,
-            top: previousTopPosition
-              ? previousTopPosition + calculatedPositions.top
-              : calculatedPositions.top,
-          }
-
-          return {
-            ...values,
-            [itemId]: updatedPositions,
-          }
-        })
-      })
-    })
-  }, [dimensions, sizes, gap])
-
-  useEffect(() => {
-    const columns = dimensions.reduce((cols: number[], row) => {
-      row.forEach((rowItem, idx) => {
-        const height = sizes[rowItem]?.height
-
-        if (!height) {
-          return
+        const updatedPositions = {
+          left: previousLeftPosition
+            ? previousLeftPosition + calculatedPositions.left
+            : calculatedPositions.left,
+          top: previousTopPosition
+            ? previousTopPosition + calculatedPositions.top
+            : calculatedPositions.top,
         }
 
-        if (cols[idx]) {
-          cols[idx] += height
-        } else {
-          cols[idx] = height
+        acc = {
+          ...acc,
+          [itemId]: updatedPositions,
         }
       })
 
-      return cols
-    }, [])
-
-    const maxHeight = columns.reduce(
-      (maxHeight, col) => Math.max(maxHeight, col),
-      0,
-    )
-
-    const gapHeight = dimensions.length * gap
-
-    setContainerHeight(maxHeight + gapHeight)
-  }, [dimensions, sizes, gap])
-
-  return {
-    masonryRef,
-    positions,
-    sizes,
-    updateItemSizes,
-    updateSizes: setSizes,
-    containerHeight,
+      return acc
+    }, positions)
   }
+}
+
+function getContainerHeight(
+  dimensions: MasonryLib.Dimensions,
+  sizes: MasonryLib.Sizes,
+  gap: number,
+) {
+  const columns = dimensions.reduce((cols: number[], row) => {
+    row.forEach((rowItem, idx) => {
+      const height = sizes[rowItem]?.height
+
+      if (!height) {
+        return
+      }
+
+      if (cols[idx]) {
+        cols[idx] += height
+      } else {
+        cols[idx] = height
+      }
+    })
+
+    return cols
+  }, [])
+
+  const maxHeight = columns.reduce(
+    (maxHeight, col) => Math.max(maxHeight, col),
+    0,
+  )
+
+  const gapHeight = dimensions.length * gap
+
+  return maxHeight + gapHeight
 }

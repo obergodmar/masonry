@@ -1,6 +1,6 @@
 import { Meta, Story } from '@storybook/react'
 
-import {
+import React, {
   createContext,
   forwardRef,
   useCallback,
@@ -132,7 +132,7 @@ const Item = forwardRef(
 const generateItems = (itemsCount: number) =>
   Array.from(Array(itemsCount).keys()).map(() => {
     const id = nanoid()
-    const color = `#${Math.floor(Math.random() * 16777215).toString(16)}`
+    const color = getRandomColor()
     const height = Math.floor(250 + Math.random() * 100)
 
     return {
@@ -242,4 +242,14 @@ export const Default: Story = ({
       </ItemsContext.Provider>
     </div>
   )
+}
+
+function getRandomColor() {
+  const trans = '1'
+  let color = 'rgba('
+  for (let i = 0; i < 3; i++) {
+    color += Math.floor(Math.random() * 255) + ','
+  }
+  color += trans + ')'
+  return color
 }
