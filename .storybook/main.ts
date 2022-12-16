@@ -1,14 +1,5 @@
 import type { StorybookConfig } from '@storybook/core-common'
 
-module.exports = {
-  stories: ['../stories/**/*.stories.@(ts|tsx|js|jsx)'],
-  addons: ['@storybook/addon-links', '@storybook/addon-essentials'],
-  typescript: {
-    check: true,
-    reactDocgen: 'none',
-  },
-}
-
 const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.@(ts|tsx|js|jsx)'],
   addons: ['@storybook/addon-links', '@storybook/addon-essentials'],
@@ -29,4 +20,5 @@ const config: StorybookConfig = {
     postcss: false,
   },
 }
+
 module.exports = config

@@ -1,6 +1,6 @@
 {
   "name": "masonry-lib",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "author": "obergodmar",
   "license": "UNLICENCED",
   "typings": "dist/types/index.d.ts",

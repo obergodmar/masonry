@@ -61,6 +61,18 @@ const meta: Meta = {
       },
       type: { name: 'boolean', required: false },
     },
+    swap: {
+      control: {
+        type: 'boolean',
+      },
+      defaultValue: false,
+      description: 'If true then two items will swap their positions',
+      name: 'swap',
+      table: {
+        defaultValue: { summary: true },
+      },
+      type: { name: 'boolean', required: false },
+    },
   },
   component: Grid,
   parameters: {
@@ -155,6 +167,7 @@ export const Default: Story = ({
   gap,
   preservePositions,
   draggable,
+  swap,
 }) => {
   const [items, setItems] = useState<Item[]>([])
 
@@ -176,11 +189,19 @@ export const Default: Story = ({
         }
 
         const element = values[elementIndex]
+        const elementToSwap = values[newPosition]
         const stateCopy = [...values]
 
-        stateCopy.splice(elementIndex, 1)
+        if (swap && elementToSwap) {
+          ;[stateCopy[elementIndex], stateCopy[newPosition]] = [
+            stateCopy[newPosition],
+            stateCopy[elementIndex],
+          ]
+        } else {
+          stateCopy.splice(elementIndex, 1)
 
-        stateCopy.splice(newPosition, 0, element)
+          stateCopy.splice(newPosition, 0, element)
+        }
 
         return stateCopy
       })
