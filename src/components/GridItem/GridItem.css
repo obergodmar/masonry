@@ -5,7 +5,6 @@
 .ItemOuter {
   box-sizing: border-box;
   position: absolute;
-  transition: transform 0.2s;
 }
 
 .ItemOuter::after {
@@ -18,11 +17,23 @@
   background-color: rgba(0, 0, 0, 0.4);
   opacity: 0;
   content: '';
+}
 
+.ItemOuter__withoutInitialAnimations {
+  display: none;
+}
+
+.ItemOuter__withAnimations,
+.ItemOuter__withInitialAnimations {
+  transition: transform 0.2s;
+}
+
+.ItemOuter__withAnimations::after,
+.ItemOuter__withInitialAnimations::after {
   transition: opacity 0.2s ease-out;
 }
 
-.ItemOuter.droppableCurrent::after {
+.ItemOuter.ItemOuterDroppableCurrent::after {
   z-index: 1;
   opacity: 1;
 }

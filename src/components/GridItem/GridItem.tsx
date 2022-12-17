@@ -4,9 +4,11 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react'
 
 import './GridItem.css'
+import cx from 'classnames'
 import { equals, omit } from 'ramda'
 
 import { MasonryLib } from '../../types'
@@ -20,6 +22,8 @@ type Props = PropsWithChildren<{
   updatePosition?: (newPosition: number) => void
   updateSizes: (size?: MasonryLib.Size) => void
   draggable: boolean
+  animations: boolean
+  initialAnimations: boolean
 }>
 
 export const GridItem = memo(
@@ -32,7 +36,10 @@ export const GridItem = memo(
     updatePosition: updatePositionUnoptimized,
     updateSizes: updateSizesUnoptimized,
     draggable,
+    animations,
+    initialAnimations,
   }: Props) => {
+    const [calculated, setCalculated] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
     const drag = useRef<HTMLDivElement>(null)
 
@@ -96,6 +103,20 @@ export const GridItem = memo(
       }
     }, [draggable, updatePosition, dataIndex])
 
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        setCalculated(true)
+      }, 100)
+
+      return () => {
+        setCalculated(false)
+
+        if (timer) {
+          clearTimeout(timer)
+        }
+      }
+    }, [])
+
     const childrenWithRef = useMemo(
       () =>
         React.Children.map(children, (child) => {
@@ -110,7 +131,12 @@ export const GridItem = memo(
 
     return (
       <div
-        className="ItemOuter droppable"
+        className={cx('ItemOuter ItemOuterDroppable', {
+          ItemOuter__withAnimations: animations && calculated,
+          ItemOuter__withInitialAnimations: initialAnimations && !calculated,
+          ItemOuter__withoutInitialAnimations:
+            !initialAnimations && !calculated,
+        })}
         ref={ref}
         style={{
           width: baseWidth,

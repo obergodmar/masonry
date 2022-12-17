@@ -82,7 +82,9 @@ export function applyDragEvents({
       return
     }
 
-    const droppableBelow = elemBelow.closest('.droppable') as HTMLElement
+    const droppableBelow = elemBelow.closest(
+      '.ItemOuterDroppable',
+    ) as HTMLElement
 
     if (!droppableBelow) {
       newPosition = +(sourceElement?.dataset?.index || -1)
@@ -90,7 +92,7 @@ export function applyDragEvents({
 
     if (currentDroppable !== droppableBelow) {
       if (currentDroppable) {
-        currentDroppable.classList.remove('droppableCurrent')
+        currentDroppable.classList.remove('ItemOuterDroppableCurrent')
       }
 
       currentDroppable = droppableBelow
@@ -98,7 +100,7 @@ export function applyDragEvents({
       if (currentDroppable) {
         newPosition = +(currentDroppable?.dataset?.index || -1)
 
-        currentDroppable.classList.add('droppableCurrent')
+        currentDroppable.classList.add('ItemOuterDroppableCurrent')
       }
     }
   }
@@ -110,7 +112,7 @@ export function applyDragEvents({
 
     draggableElement.style.removeProperty('cursor')
 
-    currentDroppable?.classList?.remove('droppableCurrent')
+    currentDroppable?.classList?.remove('ItemOuterDroppableCurrent')
 
     if (newPosition !== -1 && newPosition !== dataIndex) {
       updatePosition(newPosition)

@@ -73,6 +73,31 @@ const meta: Meta = {
       },
       type: { name: 'boolean', required: false },
     },
+    animations: {
+      control: {
+        type: 'boolean',
+      },
+      defaultValue: false,
+      description: 'If true then items will slide with animations',
+      name: 'animations',
+      table: {
+        defaultValue: { summary: true },
+      },
+      type: { name: 'boolean', required: false },
+    },
+    initialAnimations: {
+      control: {
+        type: 'boolean',
+      },
+      defaultValue: false,
+      description:
+        'If true then items will slide into masonry when first paint',
+      name: 'initialAnimations',
+      table: {
+        defaultValue: { summary: true },
+      },
+      type: { name: 'boolean', required: false },
+    },
   },
   component: Grid,
   parameters: {
@@ -168,6 +193,8 @@ export const Default: Story = ({
   preservePositions,
   draggable,
   swap,
+  animations,
+  initialAnimations,
 }) => {
   const [items, setItems] = useState<Item[]>([])
 
@@ -253,6 +280,8 @@ export const Default: Story = ({
       </button>
       <ItemsContext.Provider value={{ addItem, deleteItem, items }}>
         <Grid
+          animations={animations}
+          initialAnimations={initialAnimations}
           draggable={draggable}
           items={items}
           changeItemPosition={changeItemPosition}

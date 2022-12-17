@@ -16,6 +16,8 @@ type Props = {
   baseWidth: number
   gap?: number
   items: MasonryLib.MasonryItem[]
+  animations?: boolean
+  initialAnimations?: boolean
 } & (
   | {
       draggable: true
@@ -39,6 +41,8 @@ export const Grid = memo(
     items,
     preservePositions = false,
     draggable = true,
+    animations = true,
+    initialAnimations = true,
   }: Props) => {
     // Shouldn't update
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,6 +90,8 @@ export const Grid = memo(
               left={positions[id]?.left}
               top={positions[id]?.top}
               baseWidth={baseWidth}
+              animations={animations}
+              initialAnimations={initialAnimations}
             >
               {element}
             </GridItem>
