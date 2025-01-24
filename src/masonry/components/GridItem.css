@@ -1,0 +1,34 @@
+.ItemOuter {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+.ItemOuter::after {
+  z-index: -1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  content: '';
+}
+
+.ItemOuter__firstRender {
+  opacity: 0;
+}
+
+.ItemOuter__withAnimations {
+  transition: opacity 0.2s;
+}
+
+.ItemOuter__withAnimations::after {
+  transition: opacity 0.2s ease-out;
+}
+
+.ItemOuter.ItemOuter__draggedOver::after {
+  z-index: 1;
+  opacity: 1;
+}

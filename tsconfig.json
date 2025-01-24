@@ -1,37 +1,36 @@
 {
-  "include": [
-    "src",
-    "types"
-  ],
-  "exclude": [
-    "node_modules"
-  ],
   "compilerOptions": {
-    "target": "es5",
-    "module": "esnext",
-    "lib": [
-      "dom",
-      "esnext"
-    ],
-    "importHelpers": false,
-    "declaration": true,
-    "rootDir": "./src",
-    "outDir": "./dist",
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+
     "strict": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "declaration": true,
     "moduleResolution": "node",
-    "jsx": "react",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": true,
-    "noImplicitThis": true,
-    "strictNullChecks": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
     "allowSyntheticDefaultImports": true,
-    "emitDeclarationOnly": true,
-    "resolveJsonModule": true
+    "composite": true,
+
+    "outDir": "./dist/",
+    "rootDir": "./src/masonry",
+    "baseUrl": "./src/masonry"
   },
+  "include": ["./src/masonry"],
+  "references": [{ "path": "./src/masonry/tsconfig.lib.json" }],
+  "tsc-alias": {
+    "verbose": true,
+    "debug": true
+  }
 }

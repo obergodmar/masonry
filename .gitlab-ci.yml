@@ -12,10 +12,10 @@ build:
     CI_JOB_TOKEN: $CI_JOB_TOKEN
   stage: build
   script:
-    - yarn
-    - yarn build
+    - npm install
+    - npm run build
     - npm config set registry https://registry.develop-obergodmar.ru/
     - npm config set -- '//registry.develop-obergodmar.ru/:_authToken' "$CI_JOB_TOKEN"
-    - yarn publish
+    - npm publish
   only:
     - master

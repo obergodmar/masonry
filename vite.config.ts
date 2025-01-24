@@ -1,31 +1,17 @@
-import react from '@vitejs/plugin-react'
+import react from '@vitejs/plugin-react-swc';
 
-import { defineConfig } from 'vite'
-
-import { name } from './package.json'
+import { defineConfig } from 'vite';
+import viteTsConfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
-  root: 'src',
+  server: {
+    port: 4200,
+  },
   plugins: [
-    react({
-      include: '**/*.{jsx,tsx}',
+    react(),
+
+    viteTsConfigPaths({
+      root: './',
     }),
   ],
-  build: {
-    emptyOutDir: true,
-    outDir: '../dist',
-    lib: {
-      entry: 'index.ts',
-      name,
-      fileName: (format) => `masonry-lib.${format}.js`,
-    },
-    rollupOptions: {
-      external: ['react'],
-      output: {
-        globals: {
-          react: 'React',
-        },
-      },
-    },
-  },
-})
+});

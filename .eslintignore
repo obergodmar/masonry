@@ -4,4 +4,6 @@
 *.jpg
 *.png
 *.drawio
+*.css
 .npmrc
+node_modules
